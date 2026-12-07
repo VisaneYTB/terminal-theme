@@ -1,4 +1,5 @@
-#!/usr/bin/env bash
+#!/bin/bash
+
 # ============================================================
 #  Terminal Theme — v11.0
 #  Theme created by VisaneYTB  (github.com/VisaneYTB)
@@ -120,7 +121,7 @@ if [[ -n $TERMUX_VERSION || -d /data/data/com.termux ]]; then TT_OS="termux"; fi
 typeset -a _tt_vars=(
   TT_TEXT TT_TAGLINE TT_FONT TT_GRADIENT TT_GRAD_DIR TT_GRAD_REV TT_SHAPE TT_MOTIF TT_ALIGN TT_LINECHAR
   TT_FRAME_WIDTH
-  TT_LOGO TT_LOGO_POSITION TT_RANDOM_LOGO TT_ART_FILE TT_CASE TT_FILTER TT_SPACING TT_MARGIN_TOP TT_MARGIN_BOTTOM
+  TT_CASE TT_FILTER TT_SPACING TT_MARGIN_TOP TT_MARGIN_BOTTOM
   TT_BANNER_SHADOW TT_BANNER_SCANLINE
   TT_INFO TT_INFO_ITEMS TT_ANIM TT_BANNER_ON_START TT_STARTUP_CMD
   TT_USER TT_HOST TT_STYLE TT_SYMBOL TT_PROMPT_SEPARATOR TT_PROMPT_PREFIX TT_PROMPT_SUFFIX
@@ -154,10 +155,6 @@ _tt_defaults() {
   TT_ALIGN=center
   TT_LINECHAR='━'
   TT_FRAME_WIDTH=content
-  TT_LOGO=none
-  TT_LOGO_POSITION=above
-  TT_RANDOM_LOGO=off
-  TT_ART_FILE=''
   TT_CASE=normal
   TT_FILTER=none
   TT_SPACING=default
@@ -335,7 +332,7 @@ alias update='_tt_update_system'
 #  3) COMMON TOOLS
 # ============================================================
 typeset -g _tt_in _tt_tmp _tt_delay='' _tt_restart=0 _tt_t0='' _tt_dur_s=''
-typeset -ga _tt_fontlist _tt_colors _tt_logo
+typeset -ga _tt_fontlist _tt_colors
 
 _tt_clean() { print -rn -- "$*" | tr -d '`\\"'; }
 _tt_color_ok() {
@@ -750,380 +747,6 @@ _tt_shape_set() {
 }
 
 # ============================================================
-#  7) LOGOS (grands, complexes)
-# ============================================================
-typeset -a _tt_logo_names=(none skull skull2 dragon phoenix wolf robot demon angel ninja astronaut cat heart terminal matrix alien tux ghost penguin worm daemon crown fire rocket eye atom coffee orbit file)
-
-_tt_logo_get() {
-  setopt localoptions extendedglob
-  _tt_logo=()
-  case $1 in
-    skull) _tt_logo=(
-'        ______'
-'      .-"      "-.'
-'     /            \'
-'    |              |'
-'    |,  .-.  .-.  ,|'
-'    | )(_o/  \o_)( |'
-'    |/     /\     \|'
-'    (_     ^^     _)'
-'     \__|IIIIII|__/'
-'      | \IIIIII/ |'
-'      \          /'
-'       `--------`'
-    ) ;;
-    skull2) _tt_logo=(
-'     .-"""-.'
-'    /       \'
-'   |  O   O  |'
-'   |    ^    |'
-'   |   ---   |'
-'   |  |||||  |'
-'   |  |||||  |'
-'    \       /'
-'     `-----`'
-    ) ;;
-    dragon) _tt_logo=(
-'           /\___/\'
-'          (  o o  )'
-'          (  =^=  )'
-'           (----)'
-'          /|    |\'
-'         / |    | \'
-'        /  |    |  \'
-'       /   |    |   \'
-'      /    |    |    \'
-'     /     |    |     \'
-'    /      |    |      \'
-'   /       |    |       \'
-'  /        |    |        \'
-' /_________|____|_________\'
-    ) ;;
-    phoenix) _tt_logo=(
-'         /\   /\'
-'        /  \ /  \'
-'       / /\ \ /\ \'
-'      / /  \ V /  \ \'
-'     / /    \ /    \ \'
-'    / /      V      \ \'
-'   / /      / \      \ \'
-'  / /      /   \      \ \'
-' / /      /     \      \ \'
-'/ /______/       \______\ \'
-'|________________________|'
-    ) ;;
-    wolf) _tt_logo=(
-'      /\                  /\'
-'     /  \                /  \'
-'    /    \______________/    \'
-'   /                         \'
-'  |    /\              /\     |'
-'  |   /  \            /  \    |'
-'  |  /    \    /\    /    \   |'
-'  | /      \  /  \  /      \  |'
-'  |/        \/    \/        \ |'
-'  |          \    /          |'
-'   \          \  /          /'
-'    \          \/          /'
-'     \                    /'
-'      \__________________/'
-    ) ;;
-    robot) _tt_logo=(
-'       .---.'
-'      /_____\'
-'      |     |'
-'      | o o |'
-'      |  ^  |'
-'      | --- |'
-'      |_____|'
-'    ___|   |___'
-'   /   |   |   \'
-'  /    |___|    \'
-' /     |   |     \'
-'|      |   |      |'
-'|______|   |______|'
-'       |   |'
-'      _|   |_'
-'     |_______|'
-    ) ;;
-    demon) _tt_logo=(
-'    /\        /\'
-'   /  \      /  \'
-'  /    \    /    \'
-' /      \  /      \'
-'/        \/        \'
-'|                  |'
-'|   /\        /\   |'
-'|  /  \      /  \  |'
-'| |    |    |    | |'
-'| | () |    | () | |'
-'| |    |    |    | |'
-'|  \  /  /\  \  /  |'
-'|   \/  /  \  \/   |'
-'|      /____\      |'
-' \    /      \    /'
-'  \  /        \  /'
-'   \/          \/'
-    ) ;;
-    angel) _tt_logo=(
-'       /\'
-'      /  \'
-'     /    \'
-'    /______\'
-'   |        |'
-'   | o    o |'
-'   |   __   |'
-'   |  \__/  |'
-'   |        |'
-'  /|        |\'
-' / |        | \'
-'/  |        |  \'
-'   |        |'
-'   |        |'
-'   |________|'
-    ) ;;
-    ninja) _tt_logo=(
-'        _____'
-'       /     \'
-'      | () () |'
-'      |   ^   |'
-'      |  ---  |'
-'       \_____/'
-'        |   |'
-'      __|   |__'
-'     /  |   |  \'
-'    /   |   |   \'
-'   /    |   |    \'
-'  /     |   |     \'
-' /      |   |      \'
-'/_______|   |_______\'
-'        |   |'
-'       /     \'
-    ) ;;
-    astronaut) _tt_logo=(
-'      ______'
-'     /      \'
-'    /  .--.  \'
-'   |  /    \  |'
-'   | | O  O | |'
-'   | |  __  | |'
-'   | | /  \ | |'
-'   |  \____/  |'
-'    \        /'
-'     \______/'
-'      |    |'
-'    __|    |__'
-'   /  |    |  \'
-'  /   |    |   \'
-' /    |    |    \'
-'|_____|____|_____|'
-    ) ;;
-    cat) _tt_logo=(
-'      /\_____/\'
-'     /  o   o  \'
-'    ( ==  ^  == )'
-'     )         ('
-'    (           )'
-'   ( (  )   (  ) )'
-'  (__(__)___(__)__)'
-    ) ;;
-    heart) _tt_logo=(
-'   .:::.   .:::.'
-'  :::::::.:::::::'
-'  :::::::::::::::'
-'  `:::::::::::::'
-'    `:::::::::'
-'      `:::::'
-'        `:'
-    ) ;;
-    terminal) _tt_logo=(
-' ______________'
-'|  ____________  |'
-'||            || |'
-'||  >_         || |'
-'||            || |'
-'||            || |'
-'||____________|| |'
-'|______________|'
-'  \\__________/'
-    ) ;;
-    matrix) _tt_logo=(
-'  010010  110101'
-'  101101  010010'
-'  001011  101100'
-'  110100  011010'
-'  010101  101010'
-'  101010  010101'
-'  011001  100110'
-'  100110  011001'
-    ) ;;
-    alien) _tt_logo=(
-'      .-"""-.'
-'     /       \'
-'    |  o   o  |'
-'    |    ^    |'
-'    |  \___/  |'
-'     \       /'
-'      `-----`'
-'     /|     |\'
-'    / |     | \'
-'   /  |     |  \'
-'  /   |     |   \'
-' /____|_____|____\'
-    ) ;;
-    tux) _tt_logo=(
-'        .--.'
-'       |o_o |'
-'       |:_/ |'
-'      //   \ \'
-'     (|     | )'
-'    /'\_   _/`\'
-'    \___)=(___/'
-    ) ;;
-    ghost) _tt_logo=(
-'    .-"""-.'
-'   /       \'
-'  |  O   O  |'
-'  |    ^    |'
-'  |   ---   |'
-'  |         |'
-'  |  |   |  |'
-'  |  |   |  |'
-'  |  |   |  |'
-'  |  |   |  |'
-'  |__|   |__|'
-'   /         \'
-'  /  /     \  \'
-' /  /       \  \'
-    ) ;;
-    penguin) _tt_logo=(
-'     ______'
-'    /  __  \'
-'   |  /  \  |'
-'   | | () | |'
-'   |  \__/  |'
-'   |        |'
-'   |  ____  |'
-'   | |    | |'
-'   | |    | |'
-'   | |____| |'
-'    \______/'
-'     /    \'
-'    /      \'
-    ) ;;
-    worm) _tt_logo=(
-'    __'
-'   (  )'
-'   (  )'
-'   (  )'
-'   (  )'
-'   (  )'
-'   (__)'
-'   /  \'
-'  /    \'
-' /      \'
-    ) ;;
-    daemon) _tt_logo=(
-'   .-""-.'
-'  /  o o \'
-' |   /\   |'
-' |  /  \  |'
-' |  \  /  |'
-' |   \/   |'
-' |  ----  |'
-'  \      /'
-'   `----`'
-'   /|  |\'
-'  / |  | \'
-' /__|__|__\'
-    ) ;;
-    crown) _tt_logo=(
-'   /\    /\    /\'
-'  /  \  /  \  /  \'
-' /    \/    \/    \'
-'|                  |'
-'|                  |'
-'|                  |'
-' \                /'
-'  \______________/'
-    ) ;;
-    fire) _tt_logo=(
-'      /\'
-'     /  \'
-'    / /\ \'
-'   / /  \ \'
-'  / /    \ \'
-' / /      \ \'
-'/ /        \ \'
-'|/          \|'
-'|            |'
-'|            |'
-' \          /'
-'  \________/'
-    ) ;;
-    file)
-      [[ -r $TT_ART_FILE ]] || return
-      local -a raw=("${(@f)$(<$TT_ART_FILE)}")
-      local x
-      for x in "${(@)raw[1,30]}"; do
-        x=${x//$'\t'/    }; x=${x//$'\r'/}; x=${x%%[[:space:]]#}
-        _tt_logo+=("${x[1,$2]}")
-      done ;;
-    rocket) _tt_logo=(
-'       /\'
-'      /  \'
-'     |    |'
-'     |    |'
-'    /|    |\'
-'   /_|____|_\'
-'     /    \'
-'    /______\'
-'      /  \'
-'     /____\'
-'       ||'
-'       ||'
-    ) ;;
-    eye) _tt_logo=(
-'       .-""""-.'
-'     .'  .--.  `.'
-'    /   /    \   \'
-'   |   |  ()  |   |'
-'    \   \    /   /'
-'     `._ `--` _.`'
-'        `----`'
-    ) ;;
-    atom) _tt_logo=(
-'       .---.'
-'     .'  |  `.'
-'    /  .-+- .  \'
-'   |  (  *  )  |'
-'    \  `-+-`  /'
-'     `.  |  .`'
-'       `---`'
-    ) ;;
-    coffee) _tt_logo=(
-'       ( ('
-'        ) )'
-'     ........'
-'     |      |]'
-'     \      /'
-'      `----`'
-'     COFFEE'
-    ) ;;
-    orbit) _tt_logo=(
-'        .'
-'     .-' '-.'
-'   .'  .-.  `.'
-'  /   ( * )   \'
-'  |    `-'    |'
-'   \         /'
-'    `.     .`'
-'      `---`'
-    ) ;;
-  esac
-}
-
-# ============================================================
 #  8) RENDER HELPERS
 # ============================================================
 _tt_line() {
@@ -1267,47 +890,23 @@ _tt_banner_draw() {
   while (( $#lines )) && [[ -z "${lines[1]// /}" ]]; do shift lines; done
   while (( $#lines )) && [[ -z "${lines[-1]// /}" ]]; do lines[-1]=(); done
 
-  # Random logo
-  local logo_name=$TT_LOGO
-  if [[ $TT_RANDOM_LOGO == on && $TT_LOGO != none ]]; then
-    local -a _ll=(${_tt_logo_names:#none})
-    logo_name=${_ll[RANDOM % $#_ll + 1]}
-  fi
-  _tt_logo_get $logo_name $avail
-  for (( i=1; i<=$#_tt_logo; i++ )); do
-    (( ${#_tt_logo[i]} > avail )) && _tt_logo[i]=${_tt_logo[i][1,avail]}
-  done
-  (( $#lines || $#_tt_logo )) || return
+    (( $#lines )) || return
 
   local tag=$TT_TAGLINE info=''
   [[ $tag == @random ]] && { _tt_quote; tag=$REPLY; }
   tag=${tag[1,avail]}
   [[ $TT_INFO == on ]] && { info=$(_tt_info_string $avail); info=${info[1,avail]}; }
 
-  local W=0 lw=0 tw=0 off n
-  for l in "${_tt_logo[@]}"; do (( ${#l} > lw )) && lw=${#l}; done
+  local W=0 tw=0 off n
   for l in "${lines[@]}";    do (( ${#l} > tw )) && tw=${#l}; done
-  for n in $lw $tw ${#tag} ${#info}; do (( n > W )) && W=$n; done
+  for n in $tw ${#tag} ${#info}; do (( n > W )) && W=$n; done
   if (( _s_framed )) && [[ $TT_FRAME_WIDTH == terminal ]]; then
     W=$avail
   fi
 
   local -a all=()
-  # Logo position
-  case $TT_LOGO_POSITION in
-    below)
-      off=$(( (W - tw) / 2 ))
-      for l in "${lines[@]}"; do all+=("${(l:$off:)}${l}"); done
-      (( $#_tt_logo && $#lines )) && all+=("")
-      off=$(( (W - lw) / 2 ))
-      for l in "${_tt_logo[@]}"; do all+=("${(l:$off:)}${l}"); done ;;
-    *)
-      off=$(( (W - lw) / 2 ))
-      for l in "${_tt_logo[@]}"; do all+=("${(l:$off:)}${l}"); done
-      (( $#_tt_logo && $#lines )) && all+=("")
-      off=$(( (W - tw) / 2 ))
-      for l in "${lines[@]}"; do all+=("${(l:$off:)}${l}"); done ;;
-  esac
+  off=$(( (W - tw) / 2 ))
+  for l in "${lines[@]}"; do all+=("${(l:$off:)}${l}"); done
 
   local -a body
   local nr=$#all i=0 tp tcol icol
@@ -1524,86 +1123,84 @@ typeset -g _tt_pscheme=''
 _tt_p() {
   TT_GRADIENT=$1 TT_GRAD_DIR=$2 TT_SHAPE=$3 TT_STYLE=$4 TT_SYMBOL=$5
   TT_C_FRAME=$6 TT_C_USER=$7 TT_C_HOST=$8 TT_C_PATH=$9 TT_C_SYMBOL=${10}
-  [[ -n ${11} ]] && TT_LOGO=${11}
-  _tt_pscheme=${12}
+  _tt_pscheme=${11}
 }
 
 _tt_preset() {
   _tt_pscheme=''
   case $1 in
     randcolors|randbanner) ;;
-    *) TT_LOGO=none; TT_GRAD_REV=off; TT_CASE=normal; TT_FILTER=none; TT_LINECHAR='━' ;;
+    *) TT_GRAD_REV=off; TT_CASE=normal; TT_FILTER=none; TT_LINECHAR='━' ;;
   esac
   case $1 in
-    termux)     _tt_p mono     vertical   none    classic '$'   white green white white green '' termux ;;
-    hacker)     _tt_p fire     vertical   lines   box     '❯❯❯' red magenta cyan white green ''     h4ck3r ;;
-    hackerpro)  _tt_p cyber    diagonal   heavy   powerline '⚡' 201 46 51 white 46 '' cyberpunk ;;
-    ubuntu)     _tt_p ember    horizontal round   classic '❯'   130 208 214 255 202 '' '' ;;
-    midnight)   _tt_p galaxy   diagonal   double  dual    'λ'   54 129 165 255 201 '' tokyo ;;
-    sakura)     _tt_p rose     horizontal round   round   '✿'   197 213 218 255 219 cat catppuccin ;;
-    cobalt)     _tt_p ocean    vertical   heavy   kali    '➜'   27 33 39 255 51 '' oceanic ;;
-    amber)      _tt_p gold     diagonal   double  classic '$'   136 178 220 255 220 '' gruvbox ;;
-    kali)       _tt_p ocean    horizontal round   kali    '$'   33  75  45  white 39   ''     '' ;;
-    matrix)     _tt_p matrix   vertical   box     box     '❯'   34  46  40  120   46   ''     matrix ;;
-    neon)       _tt_p cyber    horizontal double  round   '➜'   201 213 51  255   129  ''     '' ;;
-    sunset)     _tt_p sunset   diagonal   heavy   round   '▶'   203 215 221 255   209  ''     '' ;;
-    ice)        _tt_p ice      horizontal corners classic '❯'   45  51  123 255   87   ''     '' ;;
-    gold)       _tt_p gold     vertical   double  double  '»'   178 220 136 255   184  ''     '' ;;
-    minimal)    _tt_p mono     vertical   none    min     '❯'   244 250 250 255   46   ''     '' ;;
-    skull)      _tt_p blood    vertical   heavy   double  '☠'   124 196 203 255   196  skull  h4ck3r ;;
-    retro)      _tt_p forest   vertical   box     classic '>'   34  40  70  156   46   terminal matrix ;;
-    dracula)    _tt_p purple   horizontal round   round   '❯'   141 212 117 253   84   ''     dracula ;;
-    nord)       _tt_p sky      horizontal round   classic '❯'   110 111 117 253   108  ''     nord ;;
-    gruvbox)    _tt_p ember    vertical   box     line    '➜'   172 214 108 223   142  ''     gruvbox ;;
-    tokyo)      _tt_p vapor    diagonal   round   round   '❯'   105 141 111 189   114  ''     tokyo ;;
-    solarized)  _tt_p sky      vertical   lines   classic '$'   33  136 37  245   64   ''     solarized ;;
-    cyberpunk)  _tt_p cyber    horizontal heavy   double  '▶'   201 226 51  255   201  ''     cyberpunk ;;
-    vaporwave)  _tt_p vapor    horizontal dashed  round   '✦'   213 177 87  225   219  ''     synthwave ;;
-    synthwave)  _tt_p sunset   diagonal   block   double  '➤'   199 213 51  255   227  ''     synthwave ;;
-    pastel)     _tt_p pastel   horizontal round   round   '❯'   183 218 159 255   157  ''     catppuccin ;;
-    forest)     _tt_p forest   vertical   dots    box     '➜'   65  107 108 187   71   ''     everforest ;;
-    ocean)      _tt_p ocean    horizontal double  double  '≫'   39  45  81  255   51   ''     oceanic ;;
-    ember)      _tt_p ember    vertical   heavy   line    '▶'   166 208 214 255   202  ''     monokai ;;
-    lava)       _tt_p lava     vertical   heavy   double  '▶'   160 202 220 255   196  ''     ayu ;;
-    ghost)      _tt_p mono     vertical   round   classic '∴'   250 255 245 252   255  ghost  github ;;
-    rocket)     _tt_p sky      vertical   box     kali    '$'   75  81  117 255   39   rocket onedark ;;
-    cat)        _tt_p candy    horizontal dashed  min     '➜'   218 213 159 255   219  cat    rosepine ;;
-    alien)      _tt_p toxic    vertical   sides   round   '⌁'   118 154 82  255   46   alien  matrix ;;
-    tux)        _tt_p steel    vertical   box     classic '$'   244 255 220 250   220  tux    github ;;
-    heart)      _tt_p rose     vertical   round   round   '♥'   197 211 218 255   197  heart  catppuccin ;;
-    paper)      _tt_p "17 18 19 20 21 27" vertical box classic '$' 240 25 30 238 124 '' solarized-light ;;
-    cyberpunk2077) _tt_p cyberpunk horizontal heavy double '▶' 201 226 51 255 201 robot cyberpunk ;;
-    bladerunner)   _tt_p synthwave diagonal block  double '➤' 199 213 51 255 227 '' synthwave ;;
-    tron)          _tt_p cyber    horizontal tech  double '⚡' 51 201 159 255 51 robot cyberpunk ;;
-    hackergreen)   _tt_p matrixgreen vertical lines box '❯' 46 82 40 118 46 '' matrix ;;
-    matrixrain)    _tt_p matrix   vertical  heavy double '❯' 34 46 40 120 46 matrix matrix ;;
-    nordaurora)    _tt_p aurora   diagonal  round  round '❯' 110 111 117 253 108 '' nord ;;
-    draculapro)    _tt_p dracula  horizontal heavy double '❯' 141 212 117 253 84 '' dracula ;;
-    gruvboxdark)   _tt_p gruvbox  vertical  box   line '➜' 172 214 108 223 142 '' gruvbox ;;
-    tokyonight)    _tt_p tokyo    diagonal  round round '❯' 105 141 111 189 114 '' tokyo ;;
-    catppuccin)    _tt_p pastel   horizontal round round '❯' 183 218 159 255 157 '' catppuccin ;;
-    rosepine)      _tt_p rose     horizontal round round '✿' 197 213 218 255 219 cat rosepine ;;
-    kanagawa)      _tt_p aurora   vertical  heavy double '❯' 109 110 111 253 108 '' kanagawa ;;
-    everforest)    _tt_p forest   vertical  dots  box '➜' 65 107 108 187 71 '' everforest ;;
-    solarizeddark) _tt_p sky      vertical  lines classic '$' 33 136 37 245 64 '' solarized ;;
-    solarizedlight) _tt_p "17 18 19 20 21 27" vertical box classic '$' 240 25 30 238 124 '' solarized-light ;;
-    synthwave84)   _tt_p synthwave horizontal heavy double '➤' 199 213 51 255 227 '' synthwave ;;
-    outrun)        _tt_p neonpink horizontal heavy double '➤' 213 177 87 225 219 '' synthwave ;;
-    neoncity)      _tt_p cyberpunk vertical tech double '⚡' 201 226 51 255 201 '' cyberpunk ;;
-    darkknight)    _tt_p darksoul vertical heavy double '🦇' 236 240 244 250 252 '' '' ;;
-    ironman)       _tt_p fire     horizontal round double '✦' 196 208 220 255 202 '' '' ;;
-    hulk)          _tt_p lime     horizontal heavy double '✚' 22 46 82 118 46 '' '' ;;
-    spiderman)     _tt_p ruby     diagonal  heavy double '✷' 52 88 124 160 196 '' '' ;;
-    retroterminal) _tt_p retro    vertical  ascii classic '$' 94 130 136 142 178 '' terminal matrix ;;
-    ambertcrt)     _tt_p amber    vertical  box   classic '❯' 136 178 184 220 178 '' terminal '' ;;
-    greencrt)      _tt_p matrixgreen vertical lines classic '❯' 46 82 40 118 46 '' terminal matrix ;;
+    termux)     _tt_p mono     vertical   none    classic '$'   white green white white green termux ;;
+    hacker)     _tt_p fire     vertical   lines   box     '❯❯❯' red magenta cyan white green h4ck3r ;;
+    hackerpro)  _tt_p cyber    diagonal   heavy   powerline '⚡' 201 46 51 white 46 cyberpunk ;;
+    ubuntu)     _tt_p ember    horizontal round   classic '❯'   130 208 214 255 202 '' ;;
+    midnight)   _tt_p galaxy   diagonal   double  dual    'λ'   54 129 165 255 201 tokyo ;;
+    sakura)     _tt_p rose     horizontal round   round   '✿'   197 213 218 255 219 catppuccin ;;
+    cobalt)     _tt_p ocean    vertical   heavy   kali    '➜'   27 33 39 255 51 oceanic ;;
+    amber)      _tt_p gold     diagonal   double  classic '$'   136 178 220 255 220 gruvbox ;;
+    kali)       _tt_p ocean    horizontal round   kali    '$'   33  75  45  white 39 '' ;;
+    matrix)     _tt_p matrix   vertical   box     box     '❯'   34  46  40  120   46 matrix ;;
+    neon)       _tt_p cyber    horizontal double  round   '➜'   201 213 51  255   129 '' ;;
+    sunset)     _tt_p sunset   diagonal   heavy   round   '▶'   203 215 221 255   209 '' ;;
+    ice)        _tt_p ice      horizontal corners classic '❯'   45  51  123 255   87 '' ;;
+    gold)       _tt_p gold     vertical   double  double  '»'   178 220 136 255   184 '' ;;
+    minimal)    _tt_p mono     vertical   none    min     '❯'   244 250 250 255   46 '' ;;
+    skull)      _tt_p blood    vertical   heavy   double  '☠'   124 196 203 255   196 h4ck3r ;;
+    retro)      _tt_p forest   vertical   box     classic '>'   34  40  70  156   46 matrix ;;
+    dracula)    _tt_p purple   horizontal round   round   '❯'   141 212 117 253   84 dracula ;;
+    nord)       _tt_p sky      horizontal round   classic '❯'   110 111 117 253   108 nord ;;
+    gruvbox)    _tt_p ember    vertical   box     line    '➜'   172 214 108 223   142 gruvbox ;;
+    tokyo)      _tt_p vapor    diagonal   round   round   '❯'   105 141 111 189   114 tokyo ;;
+    solarized)  _tt_p sky      vertical   lines   classic '$'   33  136 37  245   64 solarized ;;
+    cyberpunk)  _tt_p cyber    horizontal heavy   double  '▶'   201 226 51  255   201 cyberpunk ;;
+    vaporwave)  _tt_p vapor    horizontal dashed  round   '✦'   213 177 87  225   219 synthwave ;;
+    synthwave)  _tt_p sunset   diagonal   block   double  '➤'   199 213 51  255   227 synthwave ;;
+    pastel)     _tt_p pastel   horizontal round   round   '❯'   183 218 159 255   157 catppuccin ;;
+    forest)     _tt_p forest   vertical   dots    box     '➜'   65  107 108 187   71 everforest ;;
+    ocean)      _tt_p ocean    horizontal double  double  '≫'   39  45  81  255   51 oceanic ;;
+    ember)      _tt_p ember    vertical   heavy   line    '▶'   166 208 214 255   202 monokai ;;
+    lava)       _tt_p lava     vertical   heavy   double  '▶'   160 202 220 255   196 ayu ;;
+    ghost)      _tt_p mono     vertical   round   classic '∴'   250 255 245 252   255 github ;;
+    rocket)     _tt_p sky      vertical   box     kali    '$'   75  81  117 255   39 onedark ;;
+    cat)        _tt_p candy    horizontal dashed  min     '➜'   218 213 159 255   219 rosepine ;;
+    alien)      _tt_p toxic    vertical   sides   round   '⌁'   118 154 82  255   46 matrix ;;
+    tux)        _tt_p steel    vertical   box     classic '$'   244 255 220 250   220 github ;;
+    heart)      _tt_p rose     vertical   round   round   '♥'   197 211 218 255   197 catppuccin ;;
+    paper)      _tt_p "17 18 19 20 21 27" vertical box classic '$' 240 25 30 238 124 solarized-light ;;
+    cyberpunk2077) _tt_p cyberpunk horizontal heavy double '▶' 201 226 51 255 201 cyberpunk ;;
+    bladerunner)   _tt_p synthwave diagonal block  double '➤' 199 213 51 255 227 synthwave ;;
+    tron)          _tt_p cyber    horizontal tech  double '⚡' 51 201 159 255 51 cyberpunk ;;
+    hackergreen)   _tt_p matrixgreen vertical lines box '❯' 46 82 40 118 46 matrix ;;
+    matrixrain)    _tt_p matrix   vertical  heavy double '❯' 34 46 40 120 46 matrix ;;
+    nordaurora)    _tt_p aurora   diagonal  round  round '❯' 110 111 117 253 108 nord ;;
+    draculapro)    _tt_p dracula  horizontal heavy double '❯' 141 212 117 253 84 dracula ;;
+    gruvboxdark)   _tt_p gruvbox  vertical  box   line '➜' 172 214 108 223 142 gruvbox ;;
+    tokyonight)    _tt_p tokyo    diagonal  round round '❯' 105 141 111 189 114 tokyo ;;
+    catppuccin)    _tt_p pastel   horizontal round round '❯' 183 218 159 255 157 catppuccin ;;
+    rosepine)      _tt_p rose     horizontal round round '✿' 197 213 218 255 219 rosepine ;;
+    kanagawa)      _tt_p aurora   vertical  heavy double '❯' 109 110 111 253 108 kanagawa ;;
+    everforest)    _tt_p forest   vertical  dots  box '➜' 65 107 108 187 71 everforest ;;
+    solarizeddark) _tt_p sky      vertical  lines classic '$' 33 136 37 245 64 solarized ;;
+    solarizedlight) _tt_p "17 18 19 20 21 27" vertical box classic '$' 240 25 30 238 124 solarized-light ;;
+    synthwave84)   _tt_p synthwave horizontal heavy double '➤' 199 213 51 255 227 synthwave ;;
+    outrun)        _tt_p neonpink horizontal heavy double '➤' 213 177 87 225 219 synthwave ;;
+    neoncity)      _tt_p cyberpunk vertical tech double '⚡' 201 226 51 255 201 cyberpunk ;;
+    darkknight)    _tt_p darksoul vertical heavy double '🦇' 236 240 244 250 252 '' ;;
+    ironman)       _tt_p fire     horizontal round double '✦' 196 208 220 255 202 '' ;;
+    hulk)          _tt_p lime     horizontal heavy double '✚' 22 46 82 118 46 '' ;;
+    spiderman)     _tt_p ruby     diagonal  heavy double '✷' 52 88 124 160 196 '' ;;
+    retroterminal) _tt_p retro    vertical  ascii classic '$' 94 130 136 142 178 terminal ;;
+    ambertcrt)     _tt_p amber    vertical  box   classic '❯' 136 178 184 220 178 terminal ;;
+    greencrt)      _tt_p matrixgreen vertical lines classic '❯' 46 82 40 118 46 terminal ;;
     random)
-      local -a dr=(vertical horizontal diagonal) lg=(none ${_tt_logo_names:#none})
+      local -a dr=(vertical horizontal diagonal)
       local -a sy=('❯❯❯' '❯' '➜' 'λ' '$' '»' '▶' '⚡' '➤' '≫' '∴') co=(red green yellow blue magenta cyan 33 45 51 82 129 165 196 201 208 220)
       TT_GRADIENT=${_tt_gnames[RANDOM % $#_tt_gnames + 1]}
       TT_GRAD_DIR=${dr[RANDOM % $#dr + 1]}
       TT_SHAPE=${_tt_shapes[RANDOM % $#_tt_shapes + 1]}
-      TT_LOGO=${lg[RANDOM % $#lg + 1]}
       TT_STYLE=${_tt_styles[RANDOM % ($#_tt_styles - 1) + 1]}
       TT_SYMBOL=${sy[RANDOM % $#sy + 1]}
       TT_C_FRAME=${co[RANDOM % $#co + 1]}; TT_C_USER=${co[RANDOM % $#co + 1]}
@@ -1615,11 +1212,11 @@ _tt_preset() {
       TT_C_FRAME=${co[RANDOM % $#co + 1]}; TT_C_USER=${co[RANDOM % $#co + 1]}
       TT_C_HOST=${co[RANDOM % $#co + 1]};  TT_C_SYMBOL=${co[RANDOM % $#co + 1]} ;;
     randbanner)
-      local -a dr=(vertical horizontal diagonal) lg=(none ${_tt_logo_names:#none})
+      local -a dr=(vertical horizontal diagonal)
       TT_GRADIENT=${_tt_gnames[RANDOM % $#_tt_gnames + 1]}
       TT_GRAD_DIR=${dr[RANDOM % $#dr + 1]}
       TT_SHAPE=${_tt_shapes[RANDOM % $#_tt_shapes + 1]}
-      TT_LOGO=${lg[RANDOM % $#lg + 1]} ;;
+      ;;
     *) return 1 ;;
   esac
   TT_RAW_MODE=off; TT_BANNER_ON_START=on
@@ -2339,21 +1936,18 @@ _tt_menu_banner() {
     _tt_head "BANNER"
     _tt_item 1  "Texte" "$TT_TEXT"
     _tt_item 2  "Police" "$TT_FONT"
-    _tt_item 3  "Logo" "$TT_LOGO"
-    _tt_item 4  "Position logo" "$TT_LOGO_POSITION"
-    _tt_item 5  "Logo aléatoire" "$TT_RANDOM_LOGO"
-    _tt_item 6  "Tagline" "${TT_TAGLINE:-none}"
-    _tt_item 7  "Info" "$TT_INFO"
-    _tt_item 8  "Gradient" "${TT_GRADIENT[1,14]}"
-    _tt_item 9  "Forme / cadre" "$TT_SHAPE"
-    _tt_item 10 "Alignement" "$TT_ALIGN"
-    _tt_item 11 "Effets & marges" ""
-    _tt_item 12 "Animation" "$TT_ANIM"
-    _tt_item 13 "Au démarrage" "$TT_BANNER_ON_START"
-    _tt_item 14 "Couleurs & cadre" ""
-    _tt_item 15 "Motif décoratif" "$TT_MOTIF"
-    _tt_item 16 "Scanline CRT" "$TT_BANNER_SCANLINE"
-    _tt_item 17 "Largeur du cadre (contenu/terminal)" "$TT_FRAME_WIDTH"
+    _tt_item 3  "Tagline" "${TT_TAGLINE:-none}"
+    _tt_item 4  "Info" "$TT_INFO"
+    _tt_item 5  "Gradient" "${TT_GRADIENT[1,14]}"
+    _tt_item 6  "Forme / cadre" "$TT_SHAPE"
+    _tt_item 7  "Alignement" "$TT_ALIGN"
+    _tt_item 8  "Effets & marges" ""
+    _tt_item 9  "Animation" "$TT_ANIM"
+    _tt_item 10 "Au démarrage" "$TT_BANNER_ON_START"
+    _tt_item 11 "Couleurs & cadre" ""
+    _tt_item 12 "Motif décoratif" "$TT_MOTIF"
+    _tt_item 13 "Scanline CRT" "$TT_BANNER_SCANLINE"
+    _tt_item 14 "Largeur du cadre (contenu/terminal)" "$TT_FRAME_WIDTH"
     _tt_item p  "Preview dans menus" "$TT_MENU_PREVIEW"
     echo -e "  \e[1;31m 0)\e[0m Retour"
     _tt_ask
@@ -2361,21 +1955,18 @@ _tt_menu_banner() {
       1) _tt_ask "Nouveau texte (vide = aucun) > "
          TT_TEXT=$(_tt_clean "$_tt_in"); _tt_commit ;;
       2) _tt_menu_font ;;
-      3) _tt_menu_logo ;;
-      4) _tt_choose TT_LOGO_POSITION "Position logo" above below && _tt_commit ;;
-      5) _tt_toggle TT_RANDOM_LOGO; _tt_commit ;;
-      6) _tt_menu_tagline ;;
-      7) _tt_menu_info ;;
-      8) _tt_menu_gradients ;;
-      9) _tt_menu_shape ;;
-      10) _tt_choose TT_ALIGN "Alignement" left center right && _tt_commit ;;
-      11) _tt_menu_effects ;;
-      12) _tt_menu_anim ;;
-      13) _tt_toggle TT_BANNER_ON_START; _tt_commit ;;
-      14) _tt_menu_bcolors ;;
-      15) _tt_choose TT_MOTIF "Motif décoratif" $_tt_motifs && _tt_commit ;;
-      16) _tt_toggle TT_BANNER_SCANLINE; _tt_commit ;;
-      17) _tt_choose TT_FRAME_WIDTH "Largeur du cadre" content terminal && _tt_commit ;;
+      3) _tt_menu_tagline ;;
+      4) _tt_menu_info ;;
+      5) _tt_menu_gradients ;;
+      6) _tt_menu_shape ;;
+      7) _tt_choose TT_ALIGN "Alignement" left center right && _tt_commit ;;
+      8) _tt_menu_effects ;;
+      9) _tt_menu_anim ;;
+      10) _tt_toggle TT_BANNER_ON_START; _tt_commit ;;
+      11) _tt_menu_bcolors ;;
+      12) _tt_choose TT_MOTIF "Motif décoratif" $_tt_motifs && _tt_commit ;;
+      13) _tt_toggle TT_BANNER_SCANLINE; _tt_commit ;;
+      14) _tt_choose TT_FRAME_WIDTH "Largeur du cadre" content terminal && _tt_commit ;;
       p) _tt_toggle TT_MENU_PREVIEW; _tt_commit ;;
       0|"") break ;;
     esac
@@ -2399,16 +1990,6 @@ _tt_menu_tagline() {
     4) _tt_ask "Citation > "
        [[ -n $_tt_in ]] && { print -r -- "$(_tt_clean "$_tt_in")" >> "$TT_QUOTES"; TT_TAGLINE=@random; _tt_commit; echo "✔ Ajoutée (mode aléatoire activé)."; sleep 1; } ;;
   esac
-}
-
-_tt_menu_logo() {
-  _tt_choose TT_LOGO "Logo" $_tt_logo_names || return
-  if [[ $TT_LOGO == file ]]; then
-    _tt_ask "Chemin du fichier texte (ASCII art) > "
-    if [[ -r $_tt_in ]]; then TT_ART_FILE=$_tt_in
-    else echo "Unreadable file."; TT_LOGO=none; sleep 1; fi
-  fi
-  _tt_commit
 }
 
 _tt_menu_info() {
