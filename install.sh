@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Terminal Theme — compact installer for Termux and common Linux distributions.
+# Terminal Theme — Termux and Linux installer.
 # Install: bash install.sh | Update: bash install.sh --update
 set -Eeuo pipefail
 
-VERSION=12.0
+VERSION=12.1
 REPO=VisaneYTB/terminal-theme
-BRANCH=main
 UPDATE_MODE=0
 [[ ${1:-} == --update ]] && UPDATE_MODE=1
 
@@ -33,8 +32,6 @@ install_packages() {
     zypper) "${privilege[@]}" zypper --non-interactive install -y zsh git curl figlet || return 1 ;;
     *) echo 'Unsupported package manager; install zsh, git and curl manually.' >&2; return 1 ;;
   esac
-  # Optional banner renderer: do not fail installation if the package is unavailable.
-  if [[ $PKG != pkg ]] && command -v toilet >/dev/null 2>&1; then :; fi
 }
 
 if (( ! UPDATE_MODE )); then
@@ -45,7 +42,7 @@ else
 fi
 command -v zsh >/dev/null 2>&1 || { echo 'zsh is required but was not found.' >&2; exit 1; }
 
-# Optional Zsh plugins; the theme itself works without them or a network connection.
+# Optional Zsh plugins; the theme works without them.
 PLUGIN_DIR="$HOME/.terminal-theme/plugins"
 mkdir -p "$PLUGIN_DIR"
 clone_plugin() {
@@ -63,14 +60,15 @@ if [[ -f $HOME/.zshrc ]] && ! grep -q 'terminal-theme: managed config' "$HOME/.z
 fi
 
 cat > "$HOME/.zshrc" <<'ZSHRC'
-# terminal-theme: managed config — edits are safe; settings live in ~/.terminal-theme.conf
+# terminal-theme: managed config — settings are stored in ~/.terminal-theme.conf
 export PATH="$HOME/.local/bin:$PATH"
 TT_CONF="$HOME/.terminal-theme.conf"
+TT_ALIASES="$HOME/.terminal-theme.aliases"
 TT_INSTALLED="$HOME/.terminal-theme.installed.sh"
 TT_REPO="VisaneYTB/terminal-theme"
-TT_VERSION="12.0"
+TT_VERSION="12.1"
 
-# Defaults, overridden by the user's settings file.
+# Existing visual defaults/theme are intentionally preserved.
 TT_TEXT=H4CK3R
 TT_STYLE=box
 TT_COLOR=green
@@ -81,7 +79,6 @@ TT_AUTOSUGGEST=on
 TT_SYNTAX=on
 [[ -r $TT_CONF ]] && source "$TT_CONF"
 
-# Optional plugins; neither is required for a working prompt.
 TT_PLUGIN_DIR="$HOME/.terminal-theme/plugins"
 if [[ $TT_AUTOSUGGEST == on && -r $TT_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
   source "$TT_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh"
@@ -89,6 +86,7 @@ fi
 if [[ $TT_SYNTAX == on && -r $TT_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
   source "$TT_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 fi
+[[ -r $TT_ALIASES ]] && source "$TT_ALIASES"
 
 HISTSIZE=$TT_HIST_SIZE
 SAVEHIST=$TT_HIST_SIZE
@@ -140,6 +138,15 @@ _tt_banner() {
     print -r -- "== $TT_TEXT =="
   fi
 }
+_tt_preview_prompt() {
+  _tt_build_prompt
+  print -P -- '\nPreview (example):'
+  print -P -- "$PROMPT"
+}
+_tt_preview_banner() {
+  print -P -- '\nBanner preview:'
+  _tt_banner
+}
 _tt_apply() {
   HISTSIZE=$TT_HIST_SIZE
   SAVEHIST=$TT_HIST_SIZE
@@ -149,6 +156,60 @@ _tt_apply() {
 _tt_read() { print -n -- "${1:-Choice > }"; read -r REPLY || REPLY=0; }
 _tt_pause() { print -n 'Press Enter to continue...'; read -r _ || true; }
 _tt_title() { print -P -- "\n%F{cyan}=== $1 ===%f"; }
+
+_tt_alias_valid() { [[ $1 =~ '^[A-Za-z_][A-Za-z0-9_]*$' ]]; }
+_tt_alias_add() {
+  local name=$1 value=$2
+  if ! _tt_alias_valid "$name" || [[ -z $value ]]; then
+    print -u2 'Invalid alias name or empty command.'
+    return 1
+  fi
+  mkdir -p "${TT_ALIASES:h}" || return 1
+  _tt_alias_remove_file_entry "$name" || return 1
+  printf 'alias %s=%q\n' "$name" "$value" >> "$TT_ALIASES" || return 1
+  alias "$name=$value"
+  print "Alias '$name' saved."
+}
+_tt_alias_remove_file_entry() {
+  local name=$1 tmp="${TMPDIR:-/tmp}/terminal-theme-aliases.$$.tmp"
+  [[ -f $TT_ALIASES ]] || return 0
+  grep -v -E "^alias ${name}=" "$TT_ALIASES" > "$tmp" || [[ $? == 1 ]] || { rm -f "$tmp"; return 1; }
+  mv "$tmp" "$TT_ALIASES"
+}
+_tt_alias_delete() {
+  local name=$1
+  _tt_alias_valid "$name" || { print -u2 'Invalid alias name.'; return 1; }
+  _tt_alias_remove_file_entry "$name" || return 1
+  unalias "$name" 2>/dev/null || true
+  print "Alias '$name' removed."
+}
+_tt_menu_aliases() {
+  while true; do
+    clear
+    _tt_title 'ALIASES'
+    print '1) Add or replace an alias'
+    print '2) Remove an alias'
+    print '3) List saved aliases'
+    print '0) Back'
+    _tt_read
+    case $REPLY in
+      1)
+        _tt_read 'Alias name (letters, numbers, underscore) > '; local name=$REPLY
+        _tt_read 'Command to run > '; local value=$REPLY
+        _tt_alias_add "$name" "$value" || true
+        _tt_pause ;;
+      2)
+        _tt_read 'Alias name to remove > '
+        _tt_alias_delete "$REPLY" || true
+        _tt_pause ;;
+      3)
+        if [[ -s $TT_ALIASES ]]; then cat "$TT_ALIASES"; else print 'No custom aliases saved.'; fi
+        _tt_pause ;;
+      0|'') break ;;
+    esac
+  done
+}
+
 _tt_menu_update() {
   while true; do
     clear
@@ -164,7 +225,7 @@ _tt_menu_update() {
         done
         _tt_pause ;;
       2)
-        local tmp="$TMPDIR/terminal-theme-update.$$.sh"
+        local tmp="${TMPDIR:-/tmp}/terminal-theme-update.$$.sh"
         mkdir -p "${TMPDIR:-/tmp}"
         if curl -fsSL --max-time 25 "https://raw.githubusercontent.com/$TT_REPO/main/install.sh" -o "$tmp" &&
            head -n 1 "$tmp" | grep -q '^#!' && grep -q 'terminal-theme: managed config' "$tmp"; then
@@ -183,67 +244,70 @@ _tt_menu_update() {
     esac
   done
 }
-_tt_menu_settings() {
+
+_tt_menu_prompt() {
   while true; do
     clear
-    _tt_title 'SETTINGS'
-    print "1) Prompt style: $TT_STYLE"
-    print "2) Prompt color: $TT_COLOR"
-    print "3) Git branch in prompt: $TT_GIT"
-    print "4) Banner at startup: $TT_BANNER"
-    print "5) Autosuggestions: $TT_AUTOSUGGEST"
-    print "6) Syntax highlighting: $TT_SYNTAX"
-    print "7) History size: $TT_HIST_SIZE"
+    _tt_title 'PROMPT CUSTOMIZATION'
+    print "1) Style: $TT_STYLE"
+    print "2) Color: $TT_COLOR"
+    print "3) Git branch: $TT_GIT"
+    print '4) Preview current prompt'
     print '0) Back'
     _tt_read
     case $REPLY in
       1)
-        _tt_title 'PROMPT STYLE'; print '1) box  2) minimal  3) kali  4) arrow  5) classic'
+        _tt_title 'PROMPT STYLE'
+        print '1) box  2) minimal  3) kali  4) arrow  5) classic'
         _tt_read
-        case $REPLY in 1) TT_STYLE=box ;; 2) TT_STYLE=minimal ;; 3) TT_STYLE=kali ;; 4) TT_STYLE=arrow ;; 5) TT_STYLE=classic ;; esac
-        _tt_apply ;;
+        case $REPLY in 1) TT_STYLE=box ;; 2) TT_STYLE=minimal ;; 3) TT_STYLE=kali ;; 4) TT_STYLE=arrow ;; 5) TT_STYLE=classic ;; *) continue ;; esac
+        _tt_apply; _tt_preview_prompt; _tt_pause ;;
       2)
-        _tt_title 'PROMPT COLOR'; print '1) green  2) cyan  3) magenta  4) yellow  5) white'
+        _tt_title 'PROMPT COLOR'
+        print '1) green  2) cyan  3) magenta  4) yellow  5) white'
         _tt_read
-        case $REPLY in 1) TT_COLOR=green ;; 2) TT_COLOR=cyan ;; 3) TT_COLOR=magenta ;; 4) TT_COLOR=yellow ;; 5) TT_COLOR=white ;; esac
-        _tt_apply ;;
-      3) [[ $TT_GIT == on ]] && TT_GIT=off || TT_GIT=on; _tt_apply ;;
-      4) [[ $TT_BANNER == on ]] && TT_BANNER=off || TT_BANNER=on; _tt_apply ;;
-      5) [[ $TT_AUTOSUGGEST == on ]] && TT_AUTOSUGGEST=off || TT_AUTOSUGGEST=on; _tt_apply; print 'Restart Zsh to reload plugin changes.'; _tt_pause ;;
-      6) [[ $TT_SYNTAX == on ]] && TT_SYNTAX=off || TT_SYNTAX=on; _tt_apply; print 'Restart Zsh to reload plugin changes.'; _tt_pause ;;
-      7) _tt_read 'History size (positive number) > '
+        case $REPLY in 1) TT_COLOR=green ;; 2) TT_COLOR=cyan ;; 3) TT_COLOR=magenta ;; 4) TT_COLOR=yellow ;; 5) TT_COLOR=white ;; *) continue ;; esac
+        _tt_apply; _tt_preview_prompt; _tt_pause ;;
+      3) [[ $TT_GIT == on ]] && TT_GIT=off || TT_GIT=on; _tt_apply; _tt_preview_prompt; _tt_pause ;;
+      4) _tt_preview_prompt; _tt_pause ;;
+      0|'') break ;;
+    esac
+  done
+}
+
+_tt_menu_settings() {
+  while true; do
+    clear
+    _tt_title 'SETTINGS'
+    print "1) Banner at startup: $TT_BANNER"
+    print "2) Autosuggestions: $TT_AUTOSUGGEST"
+    print "3) Syntax highlighting: $TT_SYNTAX"
+    print "4) History size: $TT_HIST_SIZE"
+    print '5) Manage aliases'
+    print '0) Back'
+    _tt_read
+    case $REPLY in
+      1) [[ $TT_BANNER == on ]] && TT_BANNER=off || TT_BANNER=on; _tt_apply; _tt_preview_banner; _tt_pause ;;
+      2) [[ $TT_AUTOSUGGEST == on ]] && TT_AUTOSUGGEST=off || TT_AUTOSUGGEST=on; _tt_apply; print 'Restart Zsh to reload plugin changes.'; _tt_pause ;;
+      3) [[ $TT_SYNTAX == on ]] && TT_SYNTAX=off || TT_SYNTAX=on; _tt_apply; print 'Restart Zsh to reload plugin changes.'; _tt_pause ;;
+      4) _tt_read 'History size (positive number) > '
          if [[ $REPLY == <1-999999> ]]; then TT_HIST_SIZE=$REPLY; _tt_apply; fi ;;
+      5) _tt_menu_aliases ;;
       0|'') break ;;
     esac
   done
 }
 _tt_menu_banner() {
   _tt_read 'Banner text (empty keeps current) > '
-  [[ -n $REPLY ]] && TT_TEXT=${REPLY//[\\\`\$]/}
-  _tt_apply
+  if [[ -n $REPLY ]]; then TT_TEXT=${REPLY//[\\\`\$]/}; _tt_apply; fi
+  _tt_preview_banner
+  _tt_pause
 }
-_tt_menu_themes() {
-  _tt_title 'THEMES'
-  print '1) Hacker (green, box)'
-  print '2) Kali (red, kali)'
-  print '3) Ocean (cyan, arrow)'
-  print '4) Minimal (white, minimal)'
-  print '0) Cancel'
-  _tt_read
-  case $REPLY in
-    1) TT_COLOR=green; TT_STYLE=box ;;
-    2) TT_COLOR=red; TT_STYLE=kali ;;
-    3) TT_COLOR=cyan; TT_STYLE=arrow ;;
-    4) TT_COLOR=white; TT_STYLE=minimal ;;
-    *) return ;;
-  esac
-  _tt_apply
-}
+
 _tt_menu_main() {
   while true; do
     clear
     _tt_title "TERMINAL THEME v$TT_VERSION"
-    print '1) Themes'
     print '2) Banner'
     print '3) Prompt'
     print '4) Settings'
@@ -251,9 +315,8 @@ _tt_menu_main() {
     print '0) Quit'
     _tt_read
     case $REPLY in
-      1) _tt_menu_themes ;;
       2) _tt_menu_banner ;;
-      3) _tt_menu_settings ;;
+      3) _tt_menu_prompt ;;
       4) _tt_menu_settings ;;
       5) _tt_menu_update ;;
       0|'') break ;;
@@ -264,8 +327,7 @@ _tt_menu_main() {
   _tt_build_prompt
 }
 
-# Build the prompt on every interactive shell startup. This prevents the
-# prompt reverting to the shell default after a terminal restart.
+# Apply stored prompt settings on every interactive shell startup.
 _tt_build_prompt
 [[ -o interactive ]] && _tt_banner
 alias theme='_tt_menu_main'
@@ -277,8 +339,6 @@ cat > "$HOME/.local/bin/theme" <<'WRAPPER'
 exec zsh -i -c '_tt_menu_main'
 WRAPPER
 chmod 755 "$HOME/.local/bin/theme"
-
-# Save the exact installer for safe update comparisons.
 cp "$0" "$HOME/.terminal-theme.installed.sh" 2>/dev/null || true
 
 if (( ! UPDATE_MODE )); then
