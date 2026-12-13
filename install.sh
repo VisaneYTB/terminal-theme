@@ -351,6 +351,8 @@ typeset -A _tt_ls=(
   dracula "di=1;38;5;141:ln=38;5;117:so=38;5;212:pi=38;5;228:ex=1;38;5;84:*.sh=1;38;5;84:*.py=38;5;228"
   gruvbox "di=1;38;5;172:ln=38;5;108:ex=1;38;5;142:*.sh=38;5;142:*.md=38;5;223"
   tokyo   "di=1;38;5;111:ln=38;5;117:ex=1;38;5;84:*.sh=38;5;84:*.py=38;5;228"
+  nord    "di=1;38;5;109:ln=38;5;110:so=38;5;175:pi=38;5;221:ex=1;38;5;108:*.sh=38;5;108:*.py=38;5;110:*.md=38;5;223"
+  onedark "di=1;38;5;75:ln=38;5;170:so=38;5;180:pi=38;5;222:ex=1;38;5;114:*.sh=38;5;114:*.py=38;5;180:*.md=38;5;250"
 )
 
 _tt_apply_shell() {
@@ -403,7 +405,7 @@ _tt_clear_hook() {
 # ============================================================
 #  4) PROMPT
 # ============================================================
-typeset -a _tt_styles=(box round double heavy kali line classic min powerline lambda dual arrow bracket pill stars cyber vim robby fish powerlevel10k ohmyzsh sonic agnoster simple starship ohmyposh pure spaceship bullettrain gruvbox tokyonight catppuccin)
+typeset -a _tt_styles=(box round double heavy kali line classic min powerline lambda dual arrow bracket pill stars cyber vim robby fish powerlevel10k ohmyzsh sonic agnoster simple starship ohmyposh pure spaceship bullettrain gruvbox tokyonight catppuccin wave slate)
 
 _tt_esc() { local s=$1; s=${s//\%/%%}; s=${s//\$/\\\$}; print -rn -- "$s"; }
 
@@ -503,6 +505,8 @@ _tt_build_prompt() {
     gruvbox) PROMPT="${tm}${cn}${root}%F{$U}${user}%F{$F}@%F{$H}${host} %F{$P}${dir}%F{$F}${ex} %F{$S}${sym} %f" ;;
     tokyonight) PROMPT="${tm}${cn}${root}%F{$U}${user}%F{$F}@%F{$H}${host} %F{$P}${dir}%F{$F}${ex} %F{$S}${sym} %f" ;;
     catppuccin) PROMPT="${tm}${cn}${root}%F{$U}${user}%F{$F}@%F{$H}${host} %F{$P}${dir}%F{$F}${ex} %F{$S}${sym} %f" ;;
+    wave)    PROMPT="${tm}${cn}${root}%F{$F}∿∿ ${uh} %F{$F}∿∿ ${pp}${ex} %F{$S}${sym} %f" ;;
+    slate)   PROMPT="${tm}${cn}${root}%F{$F}• ${pp}${ex} %F{$S}${sym} %f" ;;
     powerline)
       local pl=$'\ue0b0'
       PROMPT="${tm}${cn}${root}%K{$U}%F{black} ${user}@${host} %K{$P}%F{$U}${pl}%F{black} ${dir} %k%F{$P}${pl}%f${ex} %F{$S}${sym} %f" ;;
@@ -518,7 +522,7 @@ _tt_build_prompt() {
 # ============================================================
 #  5) BANNER — GRADIENTS
 # ============================================================
-typeset -a _tt_gnames=(fire ocean matrix rainbow sunset purple mono ice gold cyber blood forest candy vapor aurora lava toxic bubblegum steel rose mint sand galaxy pastel grape ember sky nord dracula gruvbox tokyo sakura cobalt amber coral lime copper twilight emerald dawn dusk storm plum teal bronze ruby jade indigo peach matrixgreen synthwave hacker cyberpunk retro neonpink darksoul)
+typeset -a _tt_gnames=(fire ocean matrix rainbow sunset purple mono ice gold cyber blood forest candy vapor aurora lava toxic bubblegum steel rose mint sand galaxy pastel grape ember sky nord dracula gruvbox tokyo sakura cobalt amber coral lime copper twilight emerald dawn dusk storm plum teal bronze ruby jade indigo peach matrixgreen synthwave hacker cyberpunk retro neonpink darksoul crimson arctic lagoon volt)
 typeset -A _tt_grads=(
   fire    "208 209 203 204 198 199 165 129"
   ocean   "27 33 39 45 51 87 123"
@@ -576,6 +580,10 @@ typeset -A _tt_grads=(
   retro   "94 130 136 142 178 184 220 226"
   neonpink "53 89 125 161 197 205 211 217 223"
   darksoul "232 233 234 235 236 237 238 239 240 241"
+  crimson "52 88 124 160 196 203 210"
+  arctic  "255 195 159 123 87 51 45"
+  lagoon  "23 29 30 36 37 43 79 115"
+  volt    "226 227 190 154 118 82 46"
 )
 
 typeset -a _tt_quotes=(
@@ -1480,22 +1488,18 @@ _tt_menu_main() {
     printf '  \e[2mTheme created by \e[0m\e[1;35m%s\e[0m\e[2m • v%s • github.com/%s\e[0m\n' "$TT_AUTHOR" "$TT_VERSION" "$TT_AUTHOR"
     printf '  \e[2mOS: %s\e[0m\n\n' "$TT_OS"
     [[ $TT_RAW_MODE == on ]] && raw='RAW MODE' || raw=''
-    _tt_item 1 "Themes prédéfinis" ""
-    _tt_item 2 "Banner" "$TT_TEXT"
-    _tt_item 3 "Prompt" "$TT_STYLE"
-    _tt_item 4 "Settings" ""
-    _tt_item 5 "Profiles" ""
-    _tt_item 6 "Outils" "$raw"
+    _tt_item 1 "Banner" "$TT_TEXT"
+    _tt_item 2 "Prompt" "$TT_STYLE"
+    _tt_item 3 "Settings" "$raw"
+    _tt_item 4 "Mettre à jour" ""
     echo -e "  \e[1;31m 0)\e[0m Quitter"
     echo
     _tt_ask
     case $_tt_in in
-      1) _tt_menu_presets ;;
-      2) _tt_menu_banner ;;
-      3) _tt_menu_prompt ;;
-      4) _tt_menu_settings ;;
-      5) _tt_menu_profiles ;;
-      6) _tt_menu_tools ;;
+      1) _tt_menu_banner ;;
+      2) _tt_menu_prompt ;;
+      3) _tt_menu_settings ;;
+      4) _tt_menu_update ;;
       0|q|"") break ;;
     esac
   done
@@ -1541,6 +1545,7 @@ _tt_menu_settings() {
     _tt_item 22 "Afficher batterie (prompt)" "$TT_SHOW_BATTERY"
     _tt_item 23 "Afficher réseau (prompt)" "$TT_SHOW_NETWORK"
     _tt_item 24 "Auto profil par dossier" "$TT_PROFILE_AUTO"
+    _tt_item 25 "Apparence terminal (opacité/padding/scrollback)" ""
     echo -e "  \e[1;31m 0)\e[0m Retour"
     _tt_ask
     case $_tt_in in
@@ -1551,7 +1556,7 @@ _tt_menu_settings() {
       2) _tt_menu_shell_adv ;;
       3) _tt_menu_history ;;
       4) _tt_menu_aliases ;;
-      5) _tt_choose TT_LS_THEME "ls colors" default neon retro pastel mono dracula gruvbox tokyo \
+      5) _tt_choose TT_LS_THEME "ls colors" default neon retro pastel mono dracula gruvbox tokyo nord onedark \
            && { _tt_commit; clear; ls --color=auto -F "$HOME" | head -n 14; echo; _tt_pause; } ;;
       6) _tt_choose TT_EDITOR "Éditeur (pkg install NAME si manquant)" auto nano vim nvim micro emacs && _tt_commit ;;
       7) _tt_menu_terminal ;;
@@ -1572,11 +1577,31 @@ _tt_menu_settings() {
       18) _tt_toggle TT_CONFIRM_RM; _tt_commit; _tt_install_rm_guard ;;
       19) _tt_ask "Message de bienvenue (vide = aucun) > "
           TT_WELCOME_MSG=$(_tt_clean "$_tt_in"); _tt_commit ;;
-      20) _tt_choose TT_DIR_COLOR "Couleur dossier" blue cyan green magenta yellow white 33 45 51 201 && _tt_commit ;;
+      20) _tt_choose TT_DIR_COLOR "Couleur dossier" blue cyan green magenta yellow white 33 45 51 201 82 208 99 135 'other…' && _tt_commit ;;
       21) _tt_toggle TT_SPELLCHECK; _tt_commit; _tt_apply_shell ;;
       22) _tt_toggle TT_SHOW_BATTERY; _tt_commit ;;
       23) _tt_toggle TT_SHOW_NETWORK; _tt_commit ;;
       24) _tt_toggle TT_PROFILE_AUTO; _tt_commit ;;
+      25) _tt_menu_term_appearance ;;
+      0|"") break ;;
+    esac
+  done
+}
+
+_tt_menu_term_appearance() {
+  while true; do
+    clear
+    _tt_head "APPARENCE TERMINAL"
+    _tt_item 1 "Opacité (%)" "$TT_TERM_OPACITY"
+    _tt_item 2 "Padding (px)" "$TT_TERM_PADDING"
+    _tt_item 3 "Scrollback (lignes)" "$TT_TERM_SCROLLBACK"
+    echo -e "  \e[2mNote: nécessite le support de l'émulateur de terminal utilisé.\e[0m"
+    echo -e "  \e[1;31m 0)\e[0m Retour"
+    _tt_ask
+    case $_tt_in in
+      1) _tt_choose TT_TERM_OPACITY "Opacité (%)" 100 95 90 85 80 70 60 'other…' && _tt_commit ;;
+      2) _tt_choose TT_TERM_PADDING "Padding (px)" 0 2 4 6 8 10 'other…' && _tt_commit ;;
+      3) _tt_choose TT_TERM_SCROLLBACK "Scrollback (lignes)" 1000 2000 5000 10000 20000 'other…' && _tt_commit ;;
       0|"") break ;;
     esac
   done
@@ -2362,6 +2387,21 @@ _tt_menu_profiles() {
 }
 
 # ============================================================
+#  UPDATE (main menu)
+# ============================================================
+_tt_menu_update() {
+  clear
+  _tt_head "MISE À JOUR"
+  echo -e "\e[1;36m── Plugins & Oh My Zsh ──\e[0m"
+  _tt_update
+  echo
+  echo -e "\e[1;36m── Terminal Theme (v$TT_VERSION) ──\e[0m"
+  _tt_self_update
+  echo
+  _tt_pause
+}
+
+# ============================================================
 #  TOOLS MENU
 # ============================================================
 _tt_menu_tools() {
@@ -2389,6 +2429,16 @@ _tt_menu_tools() {
 # ============================================================
 #  BOOT
 # ============================================================
+# Apply the saved configuration to THIS shell immediately. Without this,
+# TT_* was only loaded as plain variables (line ~281) but PROMPT/RPROMPT,
+# the gradient cache and the shell options were never (re)built on a
+# normal startup — they used to be set only from inside the "theme" menu
+# (_tt_commit) or by the per-folder auto profile. That is why the prompt
+# looked "reset" to a plain zsh prompt every time a new terminal opened.
+_tt_set_gradient
+_tt_build_prompt
+_tt_apply_shell
+# A per-folder profile (if enabled) may override the above for this folder.
 _tt_profile_auto_load
 if [[ $TT_BANNER_ON_START == on && -z $TT_SUPPRESS_BANNER ]]; then
   banner
