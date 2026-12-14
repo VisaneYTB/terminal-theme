@@ -417,7 +417,37 @@ _tt_git() {
   print -rn -- " %F{$TT_C_GIT}(${b//\%/%%}${d})%f"
 }
 
-_tt_venv() { [[ -n $VIRTUAL_ENV ]] && print -rn -- " %F{blue}(${VIRTUAL_ENV:t})%f"; }
+_tt_venv() {
+  [[ -n $VIRTUAL_ENV ]] || return
+  local ic=''
+  [[ $TT_PYTHON_VENV == on ]] && ic='🐍'
+  print -rn -- " %F{blue}(${ic}${VIRTUAL_ENV:t})%f"
+}
+
+_tt_battery() {
+  local pct=''
+  if [[ $TT_OS == termux ]] && command -v termux-battery-status >/dev/null 2>&1; then
+    pct=$(termux-battery-status 2>/dev/null | sed -n 's/.*"percentage": *\([0-9]*\).*/\1/p')
+  elif [[ -r /sys/class/power_supply/BAT0/capacity ]]; then
+    pct=$(</sys/class/power_supply/BAT0/capacity)
+  elif [[ -r /sys/class/power_supply/BAT1/capacity ]]; then
+    pct=$(</sys/class/power_supply/BAT1/capacity)
+  fi
+  [[ -n $pct ]] || return
+  local ic='🔋'
+  (( pct <= 20 )) && ic='🪫'
+  print -rn -- " %F{244}${ic}${pct}%%%f"
+}
+
+_tt_network() {
+  local ip=''
+  if [[ $TT_OS == termux ]] && command -v ip >/dev/null 2>&1; then
+    ip=$(ip -4 addr show wlan0 2>/dev/null | sed -n 's/.*inet \([0-9.]*\).*/\1/p' | head -n1)
+  fi
+  [[ -n $ip ]] || ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+  [[ -n $ip ]] || return
+  print -rn -- " %F{244}🌐${ip}%f"
+}
 
 zmodload zsh/datetime 2>/dev/null
 autoload -Uz add-zsh-hook
@@ -452,7 +482,7 @@ _tt_build_prompt() {
     trunc) dir='%(4~|%-1~/…/%2~|%~)' ;;
     *)     dir='%~' ;;
   esac
-  local tm='' root='' st='' gt='' ve='' jb='' du='' lb='' rb='' sep=':' nl=$'\n'
+  local tm='' root='' st='' gt='' ve='' jb='' du='' ba='' nw='' lb='' rb='' sep=':' nl=$'\n'
   local cn='' ec='' pre=$TT_PROMPT_PREFIX suf=$TT_PROMPT_SUFFIX psep=$TT_PROMPT_SEPARATOR
 
   [[ $TT_SHOW_TIME == left  ]] && tm="%F{$F}[%F{$P}%D{${TT_TIME_FMT}}%F{$F}] "
@@ -466,13 +496,16 @@ _tt_build_prompt() {
   [[ $TT_SHOW_VENV == on     ]] && ve='$(_tt_venv)'
   [[ $TT_SHOW_GIT == on      ]] && gt='$(_tt_git)'
   [[ $TT_SHOW_DURATION == on ]] && du='$_tt_dur_s'
+  [[ $TT_SHOW_BATTERY == on  ]] && ba='$(_tt_battery)'
+  [[ $TT_SHOW_NETWORK == on  ]] && nw='$(_tt_network)'
   [[ $TT_BRACKETS == on      ]] && { lb='['; rb=']'; sep='-'; }
   [[ $TT_CMD_NUM == on       ]] && cn='%F{244}%h%f '
   [[ $TT_EXIT_CODE == on     ]] && ec='%(?..%F{$E}[%?]%f )'
 
   local uh="%F{$U}${user}%F{$F}@%F{$H}${host}"
   local pp="%F{$P}${dir}"
-  local ex="${st}${jb}${ve}${gt}${du}"
+  local ex="${st}${jb}${ve}${gt}${du}${ba}${nw}"
+  local pc=$(_tt_esc "$TT_PROMPT_CHAR")
 
   case $TT_STYLE in
     round)   PROMPT="${tm}${cn}%F{$F}╭──${lb}${uh}%F{$F}${rb}${sep}${lb}${pp}%F{$F}${rb}${ex}${nl}${root}%F{$F}╰──%F{$S}${sym} %f" ;;
@@ -496,7 +529,7 @@ _tt_build_prompt() {
     ohmyzsh) PROMPT="${tm}${cn}${root}%F{$U}${user}%F{$F}@%F{$H}${host}%F{$F} ${pp}%F{$F} ${ex}%F{$S}➜ %f" ;;
     sonic)   PROMPT="${tm}${cn}${root}%F{$U}⚡ ${pp}%F{$F}@%F{$H}${host}${ex} %F{$S}${sym} %f" ;;
     agnoster) PROMPT="${tm}${cn}${root}%K{$U}%F{black} ${user}@${host} %k%K{$P}%F{black} ${dir} %k%F{$P}${ex} %F{$S}${sym} %f" ;;
-    simple)  PROMPT="${tm}${cn}${root}${pp}%F{$F}${ex} %F{$S}\$ %f" ;;
+    simple)  PROMPT="${tm}${cn}${root}${pp}%F{$F}${ex} %F{$S}${pc} %f" ;;
     starship) PROMPT="${tm}${cn}${root}%F{$U}${user}%F{$F}@%F{$H}${host} %F{$P}${dir}%F{$F}${ex}${nl}%F{$S}${sym} %f" ;;
     ohmyposh) PROMPT="${tm}${cn}${root}%K{$U}%F{black} ${user} %k%K{$P}%F{black} ${dir} %k%F{$P}${ex} %F{$S}${sym} %f" ;;
     pure)    PROMPT="${tm}${cn}${root}%F{$U}${user}%F{$F}@%F{$H}${host} %F{$P}${dir}%F{$F}${ex} %F{$S}${sym} %f" ;;
@@ -1125,7 +1158,10 @@ _tt_pick_font() {
 # ============================================================
 # 11) PRESETS
 # ============================================================
-typeset -a _tt_presets=(termux hacker hackerpro kali matrix neon sunset ice gold minimal skull retro dracula nord gruvbox tokyo solarized cyberpunk vaporwave synthwave pastel forest ocean ember lava ghost rocket cat alien tux heart paper ubuntu midnight sakura cobalt amber cyberpunk2077 bladerunner tron hackergreen matrixrain nordaurora draculapro gruvboxdark tokyonight catppuccin rosepine kanagawa everforest solarizeddark solarizedlight synthwave84 outrun neoncity darkknight ironman hulk spiderman retroterminal ambertcrt greencrt random randcolors randbanner)
+# Liste volontairement limitée à 15 thèmes (les autres presets existent toujours
+# dans _tt_preset() et restent utilisables via "random", mais ne sont plus listés
+# un par un pour garder le menu court et lisible).
+typeset -a _tt_presets=(termux hacker matrix kali dracula nord gruvbox tokyo cyberpunk synthwave catppuccin solarized ember ice sakura)
 typeset -g _tt_pscheme=''
 
 _tt_p() {
@@ -1488,18 +1524,20 @@ _tt_menu_main() {
     printf '  \e[2mTheme created by \e[0m\e[1;35m%s\e[0m\e[2m • v%s • github.com/%s\e[0m\n' "$TT_AUTHOR" "$TT_VERSION" "$TT_AUTHOR"
     printf '  \e[2mOS: %s\e[0m\n\n' "$TT_OS"
     [[ $TT_RAW_MODE == on ]] && raw='RAW MODE' || raw=''
-    _tt_item 1 "Banner" "$TT_TEXT"
-    _tt_item 2 "Prompt" "$TT_STYLE"
-    _tt_item 3 "Settings" "$raw"
-    _tt_item 4 "Mettre à jour" ""
+    _tt_item 1 "Themes prédéfinis" "$#_tt_presets"
+    _tt_item 2 "Banner" "$TT_TEXT"
+    _tt_item 3 "Prompt" "$TT_STYLE"
+    _tt_item 4 "Settings" "$raw"
+    _tt_item 5 "Mettre à jour" ""
     echo -e "  \e[1;31m 0)\e[0m Quitter"
     echo
     _tt_ask
     case $_tt_in in
-      1) _tt_menu_banner ;;
-      2) _tt_menu_prompt ;;
-      3) _tt_menu_settings ;;
-      4) _tt_menu_update ;;
+      1) _tt_menu_presets ;;
+      2) _tt_menu_banner ;;
+      3) _tt_menu_prompt ;;
+      4) _tt_menu_settings ;;
+      5) _tt_menu_update ;;
       0|q|"") break ;;
     esac
   done
@@ -1546,6 +1584,8 @@ _tt_menu_settings() {
     _tt_item 23 "Afficher réseau (prompt)" "$TT_SHOW_NETWORK"
     _tt_item 24 "Auto profil par dossier" "$TT_PROFILE_AUTO"
     _tt_item 25 "Apparence terminal (opacité/padding/scrollback)" ""
+    _tt_item 26 "Caractère prompt (style simple)" "$TT_PROMPT_CHAR"
+    _tt_item 27 "Icône 🐍 sur venv" "$TT_PYTHON_VENV"
     echo -e "  \e[1;31m 0)\e[0m Retour"
     _tt_ask
     case $_tt_in in
@@ -1583,6 +1623,8 @@ _tt_menu_settings() {
       23) _tt_toggle TT_SHOW_NETWORK; _tt_commit ;;
       24) _tt_toggle TT_PROFILE_AUTO; _tt_commit ;;
       25) _tt_menu_term_appearance ;;
+      26) _tt_choose TT_PROMPT_CHAR "Caractère (style simple)" '$' '#' '>' '%' '➜' '»' '❯' 'other…' && _tt_commit ;;
+      27) _tt_toggle TT_PYTHON_VENV; _tt_commit ;;
       0|"") break ;;
     esac
   done
@@ -1934,11 +1976,20 @@ _tt_menu_presets() {
     _tt_defaults; _tt_load_file "$TT_CONF"; _tt_set_gradient; _tt_build_prompt
   }
   echo -e "   \e[1;32m d)\e[0m Diaporama de tous les thèmes"
+  echo -e "   \e[1;32m r)\e[0m Thème aléatoire (tout)"
+  echo -e "   \e[1;32m c)\e[0m Couleurs aléatoires (garde la forme actuelle)"
+  echo -e "   \e[1;32m b)\e[0m Banner aléatoire (garde le prompt actuel)"
   echo -e "  \e[1;31m 0)\e[0m Annuler"
   _tt_ask
   [[ $_tt_in == (d|D) ]] && { _tt_demo; return; }
-  [[ $_tt_in == <-> ]] && (( _tt_in >= 1 && _tt_in <= $#_tt_presets )) || return
-  _tt_preset ${_tt_presets[_tt_in]} || return
+  if [[ $_tt_in == (r|R) ]]; then _tt_preset random
+  elif [[ $_tt_in == (c|C) ]]; then _tt_preset randcolors
+  elif [[ $_tt_in == (b|B) ]]; then _tt_preset randbanner
+  elif [[ $_tt_in == <-> ]] && (( _tt_in >= 1 && _tt_in <= $#_tt_presets )); then
+    _tt_preset ${_tt_presets[_tt_in]} || return
+  else
+    return
+  fi
   _tt_commit; clear; _tt_banner_draw; print -P -- "$PROMPT"; echo
   if [[ -n $_tt_pscheme ]]; then
     _tt_ask "Appliquer aussi les couleurs \"$_tt_pscheme\" ? [y/N] "
@@ -2466,17 +2517,70 @@ chmod +x "$HOME/.local/bin/theme"
 cp "$0" "$HOME/.terminal-theme.installed.sh" 2>/dev/null || true
 cp "$0" "$HOME/.termux-theme.installed.sh" 2>/dev/null || true
 
-# Default shell → zsh
-if [ "$UPDATE_MODE" = 0 ]; then
+# ---------- default shell → zsh (best effort) ----------
+zsh_path=$(command -v zsh)
+CHSH_OK=0
+if [ "$UPDATE_MODE" = 0 ] && [ -n "$zsh_path" ]; then
+    # Some minimal Debian/WSL images ship zsh without registering it in
+    # /etc/shells, which makes chsh refuse the change. Register it if we can.
+    if [ -f /etc/shells ] && ! grep -qxF "$zsh_path" /etc/shells 2>/dev/null; then
+        if [ "$(id -u)" -eq 0 ]; then
+            echo "$zsh_path" >> /etc/shells 2>/dev/null || true
+        elif command -v sudo >/dev/null 2>&1; then
+            echo "$zsh_path" | sudo tee -a /etc/shells >/dev/null 2>&1 || true
+        fi
+    fi
     if command -v chsh >/dev/null 2>&1; then
-        zsh_path=$(command -v zsh)
-        chsh -s "$zsh_path" 2>/dev/null || echo "⚠ Could not change shell automatically. Run: chsh -s $zsh_path"
+        chsh -s "$zsh_path" 2>/dev/null && CHSH_OK=1
+    fi
+    if [ "$CHSH_OK" = 0 ]; then
+        echo "⚠ Could not change the default shell automatically (chsh). Run manually: chsh -s $zsh_path"
     fi
 fi
+
+# ---------- universal fallback: auto-switch to zsh on every new shell ----------
+# chsh only takes effect on a NEW login session, and on some setups (WSL
+# without a password, Termux, accounts without sudo, corporate images, SSH
+# sessions re-using a cached shell) it silently fails or isn't enough. This
+# is almost always why the theme "resets"/never shows up at all: the new
+# terminal is still plain bash, so ~/.zshrc is never even read.
+# As a portable safety net (works the same on Ubuntu, WSL, Kali, Debian,
+# Fedora, Arch, Termux, SSH...), we make every *interactive* bash/sh session
+# jump into zsh by itself, unless it is already zsh or TT_NO_SWITCH is set.
+_tt_patch_autoswitch() {
+    local file="$1" marker="# >>> terminal-theme auto-switch >>>"
+    [ -n "$zsh_path" ] || return 0
+    if [ -f "$file" ] && ! grep -qF "$marker" "$file" 2>/dev/null; then
+        cp "$file" "$file.backup.$(date +%s)" 2>/dev/null || true
+    fi
+    if [ ! -f "$file" ] || ! grep -qF "$marker" "$file" 2>/dev/null; then
+        {
+            echo ""
+            echo "$marker"
+            echo 'if [ -z "$TT_NO_SWITCH" ] && [ -z "$ZSH_VERSION" ]; then'
+            echo '  case $- in'
+            echo '    *i*) command -v zsh >/dev/null 2>&1 && exec zsh ;;'
+            echo '  esac'
+            echo 'fi'
+            echo "# <<< terminal-theme auto-switch <<<"
+        } >> "$file"
+    fi
+}
+_tt_patch_autoswitch "$HOME/.bashrc"
+_tt_patch_autoswitch "$HOME/.profile"
+# Termux starts a login shell that reads .profile before .bashrc even exists
+# on very first boot, and some Termux setups only read .bashrc — covering
+# both keeps this reliable there too.
 
 echo "[4/5] Done."
 echo "[5/5] ✔ Terminal Theme v11.0 installed."
 echo
-echo "→ Restart Termux/terminal or run: exec zsh"
+if [ "$CHSH_OK" = 1 ]; then
+    echo "→ Default shell changed to zsh. Restart your terminal, or run: exec zsh"
+else
+    echo "→ Your default shell could not be changed automatically, but every new"
+    echo "  interactive shell will now jump into zsh on its own (safety net)."
+    echo "→ Restart your terminal, or run: exec zsh"
+fi
 echo "→ Then type: theme"
 
